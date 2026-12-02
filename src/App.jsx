@@ -12,6 +12,8 @@ import { useAuth } from "./context/useAuth.js";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AppLayout from "./layout/AppLayout";
 
+import Profile from "./pages/Profile";
+
 import Login from "./pages/Login";
 import Jobs from "./pages/Jobs";
 import Applications from "./pages/Applications";
@@ -77,6 +79,8 @@ function AppRoutes() {
             }
           />
 
+          
+
           <Route
             path="applications"
             element={
@@ -109,6 +113,13 @@ function AppRoutes() {
               </RecruiterOnly>
             }
           />
+
+          <Route
+  path="profile"
+  element={<Profile />}
+/>
+
+
         </Route>
       </Route>
 

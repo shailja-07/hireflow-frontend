@@ -20,55 +20,26 @@ import {
   LogOut,
   Menu,
   Users,
+  UserCircle,
   X,
 } from "lucide-react";
 
 import { useAuth } from "../context/useAuth";
 
 const recruiterLinks = [
-  {
-    label: "Overview",
-    path: "/dashboard",
-    icon: LayoutDashboard,
-  },
-  {
-    label: "Jobs",
-    path: "/jobs",
-    icon: BriefcaseBusiness,
-  },
-  {
-    label: "Applications",
-    path: "/applications",
-    icon: ClipboardList,
-  },
-  {
-    label: "Interviews",
-    path: "/interviews",
-    icon: CalendarDays,
-  },
-  {
-    label: "Stalled Alerts",
-    path: "/alerts",
-    icon: AlertTriangle,
-  },
+  { label: "Overview", path: "/dashboard", icon: LayoutDashboard },
+  { label: "Jobs", path: "/jobs", icon: BriefcaseBusiness },
+  { label: "Applications", path: "/applications", icon: ClipboardList },
+  { label: "Interviews", path: "/interviews", icon: CalendarDays },
+  { label: "Stalled Alerts", path: "/alerts", icon: AlertTriangle },
+  { label: "My Profile", path: "/profile", icon: UserCircle },
 ];
 
 const interviewerLinks = [
-  {
-    label: "Overview",
-    path: "/dashboard",
-    icon: LayoutDashboard,
-  },
-  {
-    label: "Assigned Applications",
-    path: "/assigned-applications",
-    icon: Users,
-  },
-  {
-    label: "My Interviews",
-    path: "/interviews",
-    icon: CalendarDays,
-  },
+  { label: "Overview", path: "/dashboard", icon: LayoutDashboard },
+  { label: "Assigned Applications", path: "/assigned-applications", icon: Users },
+  { label: "My Interviews", path: "/interviews", icon: CalendarDays },
+  { label: "My Profile", path: "/profile", icon: UserCircle },
 ];
 
 const titles = {
@@ -78,6 +49,7 @@ const titles = {
   "/assigned-applications": "Assigned Applications",
   "/interviews": "Interview Management",
   "/alerts": "Stalled Application Alerts",
+  "/profile": "My Profile",
 };
 
 export default function AppLayout() {
@@ -89,25 +61,23 @@ export default function AppLayout() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Role-based sidebar navigation
   const links = isRecruiter
     ? recruiterLinks
     : interviewerLinks;
 
-  // Current page title
-  const pageTitle =
-    titles[location.pathname] || "HireFlow";
+  const pageTitle = titles[location.pathname] || "HireFlow";
 
-  // Logout handler
   const handleLogout = async () => {
-    await logout();
-    navigate("/login", { replace: true });
+    try {
+      await logout();
+    } finally {
+      navigate("/login", { replace: true });
+    }
   };
 
   return (
     <div className="min-h-screen bg-background">
 
-      {/* Mobile sidebar overlay */}
       {mobileOpen && (
         <button
           type="button"
@@ -117,7 +87,6 @@ export default function AppLayout() {
         />
       )}
 
-      {/* Sidebar */}
       <aside
         className={`
           fixed inset-y-0 left-0 z-50 flex flex-col
@@ -129,7 +98,6 @@ export default function AppLayout() {
         `}
       >
 
-        {/* Logo */}
         <div className="flex h-[76px] items-center justify-between border-b border-white/10 px-5">
 
           <div className="flex items-center gap-3 overflow-hidden">
@@ -146,7 +114,6 @@ export default function AppLayout() {
 
           </div>
 
-          {/* Mobile close button */}
           <button
             type="button"
             aria-label="Close sidebar"
@@ -158,7 +125,6 @@ export default function AppLayout() {
 
         </div>
 
-        {/* Workspace Navigation */}
         <div className="px-3 pt-7">
 
           {!collapsed && (
@@ -167,7 +133,6 @@ export default function AppLayout() {
             </p>
           )}
 
-          {/* Only one navigation list */}
           <nav className="space-y-1">
 
             {links.map((item) => {
@@ -177,6 +142,7 @@ export default function AppLayout() {
                 <NavLink
                   key={item.path}
                   to={item.path}
+                  end
                   onClick={() => setMobileOpen(false)}
                   title={collapsed ? item.label : undefined}
                   className={({ isActive }) => `
@@ -207,10 +173,8 @@ export default function AppLayout() {
 
         </div>
 
-        {/* Sidebar Bottom Section */}
         <div className="mt-auto border-t border-white/10 p-3">
 
-          {/* User Information */}
           <div
             className={`mb-3 flex items-center gap-3 rounded-lg p-2 ${
               collapsed ? "justify-center" : ""
@@ -229,9 +193,7 @@ export default function AppLayout() {
                 </p>
 
                 <p className="text-xs text-slate-400">
-                  {user?.role === "RECRUITER"
-                    ? "Recruiter"
-                    : "Interviewer"}
+                  {isRecruiter ? "Recruiter" : "Interviewer"}
                 </p>
 
               </div>
@@ -239,7 +201,6 @@ export default function AppLayout() {
 
           </div>
 
-          {/* Logout */}
           <button
             type="button"
             onClick={handleLogout}
@@ -255,7 +216,6 @@ export default function AppLayout() {
 
           </button>
 
-          {/* Collapse Sidebar */}
           <button
             type="button"
             onClick={() => setCollapsed(!collapsed)}
@@ -279,19 +239,16 @@ export default function AppLayout() {
 
       </aside>
 
-      {/* Main Content */}
       <div
         className={`min-h-screen transition-all duration-200 ${
           collapsed ? "lg:ml-[76px]" : "lg:ml-[250px]"
         }`}
       >
 
-        {/* Header */}
         <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-border bg-white/95 px-4 backdrop-blur md:px-7">
 
           <div className="flex items-center gap-3">
 
-            {/* Mobile menu button */}
             <button
               type="button"
               aria-label="Open sidebar"
@@ -301,7 +258,6 @@ export default function AppLayout() {
               <Menu size={21} />
             </button>
 
-            {/* Page Title */}
             <div>
 
               <p className="text-[10px] font-medium uppercase tracking-wider text-secondary-text">
@@ -316,7 +272,6 @@ export default function AppLayout() {
 
           </div>
 
-          {/* Header Right */}
           <div className="flex items-center gap-3">
 
             <div className="hidden items-center gap-2 rounded-lg border border-border px-3 py-2 sm:flex">
@@ -324,23 +279,25 @@ export default function AppLayout() {
               <Activity size={16} className="text-primary" />
 
               <span className="text-xs font-medium text-slate-600">
-                {user?.role === "RECRUITER"
+                {isRecruiter
                   ? "Recruiter Workspace"
                   : "Interviewer Workspace"}
               </span>
 
             </div>
 
-            {/* User Avatar */}
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-50 text-sm font-bold text-primary">
+            <NavLink
+              to="/profile"
+              title="My Profile"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-50 text-sm font-bold text-primary transition hover:bg-blue-100"
+            >
               {user?.name?.charAt(0)?.toUpperCase() || "U"}
-            </div>
+            </NavLink>
 
           </div>
 
         </header>
 
-        {/* Page Content */}
         <main className="mx-auto w-full max-w-[1600px] p-4 md:p-7">
           <Outlet />
         </main>
